@@ -176,6 +176,11 @@ function HomePageInner() {
       appendConsole(`Run ${res.run_id} queued`);
       setLogRunId(res.run_id);
       pollRun(res.run_id);
+    },
+    onError: (err: any) => {
+      const msg = err?.message || "Optimization failed to start";
+      appendConsole(`Run start error: ${msg}`);
+      setPollStatus("failed");
     }
   });
 
@@ -628,11 +633,16 @@ function HomePageInner() {
             style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
           />
         </div>
-          <DVHChart dvh={displayPlan?.dvh} selected={objectives.map((o) => o.structure_name)} />
-          <ClinicalCriteriaBars
-            criteria={
-              displayPlan?.clinical_criteria ||
-              latestRun?.clinical_criteria ||
+        {useEcho ? (
+          <div style={{ padding: 10, borderRadius: 10, background: "rgba(255, 94, 94, 0.08)", border: "1px solid rgba(255,94,94,0.3)", color: "#ff5f6d", fontSize: 12, marginBottom: 12 }}>
+            ECHO path is not implemented yet in this build. Switching to PortPy VMAT will be required to run jobs.
+          </div>
+        ) : null}
+        <DVHChart dvh={displayPlan?.dvh} selected={objectives.map((o) => o.structure_name)} />
+        <ClinicalCriteriaBars
+          criteria={
+            displayPlan?.clinical_criteria ||
+            latestRun?.clinical_criteria ||
               (selectedCase ? runsHistory[`${selectedCase}-reference`]?.clinical_criteria : null) ||
               []
             }
