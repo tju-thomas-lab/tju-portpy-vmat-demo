@@ -72,7 +72,7 @@ Goal: make the app a fast, reliable experiment runner. Queue jobs to remote/desk
 
 ## Themes
 - **Job orchestration + workers**: API issues job IDs to a queue; workers (desktop or server agents) pull, run optimizer, and push artifacts. Frontend never blocks; polling is via status endpoints that stream progress/logs. Support round-robin or target worker selection.
-- **Asynchronous dose reconstruction**: If dose reconstruction >10s, offload to a background task; UI only swaps in when ready. Avoid UI freezes; show “pending dose” states and previously cached dose.
+- **Asynchronous dose reconstruction**: If dose reconstruction >10s, offload to a background task; UI only swaps in when ready. Avoid UI freezes; show “pending dose” states and previously cached dose. Never rebuild 3D dose automatically when missing—require an explicit “materialize dose” action. Optimizer should write 3D dose at run time; otherwise show cached/pending state.
 - **Database-backed runs**: Central DB (e.g., Postgres/SQLite) for runs, configs, objectives, CC, metrics, artifacts manifest. File store (npz) remains for large arrays, but metadata is queryable for parameter-space analysis and a “Runs/Jobs” page.
 - **UI reliability + responsiveness**: Never show stale dose/DVH/CC when switching case/plan. Auto-select the most recent valid artifacts; prefetch needed runs. Replace free-text beam IDs with a beam-count selector that prepopulates IDs from metadata.
 - **Clinical criteria completeness**: Add PTV minimum coverage to the clinical criteria file; allow optional plan normalization for comparing runs with different PTV coverage.

@@ -360,6 +360,9 @@ def optimize(config: Optional[Dict[str, Any]] = None, background_tasks: Backgrou
     merged_config = default_config()
     if config:
         merged_config.update(config)
+    # ECHO stub: surface intent but not yet implemented
+    if merged_config.get("use_echo"):
+        raise HTTPException(status_code=501, detail="ECHO VMAT path not implemented yet; fallback to PortPy VMAT")
     run_id = generate_run_id(merged_config)
     append_log_line(run_id, f"[{run_id}] queued")
     if background_tasks is None:
@@ -694,7 +697,8 @@ def get_run_dose_slice(
 def materialize_run_dose(run_id: str) -> Dict[str, Any]:
     """
     Build and cache the 3D dose volume for a run (dose_1d -> dose_3d) so overlays can be served without
-    automatic recomputation. Safe to call multiple times; no-op if already cached.
+    automatic recomputation. Safe to call multiple times; no-op if already cached. This endpoint must be
+    called explicitly when dose_3d is missing; no background rebuilds.
     """
     dose_3d = _materialize_run_dose(run_id, force=False)
     stats = {"mean_gy": float(np.mean(dose_3d)), "max_gy": float(np.max(dose_3d)), "shape": list(dose_3d.shape)}
