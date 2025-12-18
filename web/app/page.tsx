@@ -65,6 +65,7 @@ function HomePageInner() {
   const [beamIdsText, setBeamIdsText] = useState<string>("");
   const [maxTime, setMaxTime] = useState<number>(21600); // seconds
   const [gap, setGap] = useState<number>(0.05);
+  const [useEcho, setUseEcho] = useState<boolean>(false);
   const [referenceLoaded, setReferenceLoaded] = useState<boolean>(false);
   const appendConsole = (line: string) =>
     setConsoleLines((prev) => [...prev.slice(-50), `${new Date().toLocaleTimeString()}  ${line}`]);
@@ -282,6 +283,43 @@ function HomePageInner() {
     setVoxelDsText(voxelDs.join(","));
   }, [defaultBeamIds, beamCount, voxelDs]);
 
+  // Ensure selected plan artifacts are present
+  useEffect(() => {
+    const id = displayPlanId;
+    if (!id || runsHistory[id]) return;
+    fetchRun(id)
+      .then((res) => {
+        if (res.artifacts) {
+          setRunsHistory((prev) => ({ ...prev, [id]: res.artifacts! }));
+        }
+      })
+      .catch(() => {});
+  }, [displayPlanId, runsHistory]);
+
+  // Pick the latest run for the case when none is selected and reference isn't loaded yet
+  useEffect(() => {
+    if (!selectedCase || !runsListQuery.data) return;
+    if (displayPlanId && runsHistory[displayPlanId]) return;
+    const refKey = `${selectedCase}-reference`;
+    if (runsHistory[refKey]) {
+      setDisplayPlanId(refKey);
+      return;
+    }
+    const caseRuns = runsListQuery.data.filter((r) => r.patient_id === selectedCase);
+    if (!caseRuns.length) return;
+    const latest = [...caseRuns].sort((a, b) => (a.run_id > b.run_id ? -1 : 1))[0];
+    if (latest?.run_id) {
+      setDisplayPlanId(latest.run_id);
+      if (!runsHistory[latest.run_id]) {
+        fetchRun(latest.run_id)
+          .then((res) => {
+            if (res.artifacts) setRunsHistory((prev) => ({ ...prev, [latest.run_id]: res.artifacts! }));
+          })
+          .catch(() => {});
+      }
+    }
+  }, [selectedCase, runsListQuery.data, runsHistory, displayPlanId]);
+
   const handleSelectPlan = async (id: string | null) => {
     setDisplayPlanId(id);
     if (id && !runsHistory[id]) {
@@ -405,6 +443,7 @@ function HomePageInner() {
               return caseQuery.data?.beams?.map((b) => b.id);
             })(),
             solver: "MOSEK",
+            use_echo: useEcho,
             mosek_params: {
               MSK_DPAR_MIO_MAX_TIME: maxTime,
               MSK_DPAR_MIO_TOL_REL_GAP: gap
@@ -510,12 +549,21 @@ function HomePageInner() {
               })()}
             </select>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, marginBottom: 12, alignItems: "center" }}>
-            <label style={{ fontSize: 12, color: "var(--muted)" }}>Voxel ds</label>
-            <input
-              type="text"
-              value={voxelDsText}
-              onChange={(e) => {
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 8, marginBottom: 12, alignItems: "center" }}>
+          <label style={{ fontSize: 12, color: "var(--muted)" }}>Optimizer</label>
+          <select
+            value={useEcho ? "echo" : "vmat"}
+            onChange={(e) => setUseEcho(e.target.value === "echo")}
+            style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
+          >
+            <option value="vmat">PortPy VMAT</option>
+            <option value="echo">ECHO (preview)</option>
+          </select>
+          <label style={{ fontSize: 12, color: "var(--muted)" }}>Voxel ds</label>
+          <input
+            type="text"
+            value={voxelDsText}
+            onChange={(e) => {
                 const txt = e.target.value;
                 setVoxelDsText(txt);
                 const parts = txt

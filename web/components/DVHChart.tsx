@@ -100,11 +100,12 @@ export default function DVHChart({ dvh, selected }: Props) {
               />
               <YAxis
                 stroke={axisColor}
-                tick={{ fill: axisColor }}
+                tick={{ fill: axisColor, fontSize: 12 }}
                 label={{ value: "Volume (%)", angle: -90, position: "insideLeft", offset: 10, fill: axisColor }}
                 domain={[0, 100]}
+                tickFormatter={(v) => (v != null ? Number(v).toFixed(0) : "")}
               />
-              <Tooltip formatter={(v: any) => (v != null && !isNaN(v) ? Number(v).toFixed(2) : v)} />
+              <Tooltip formatter={(v: any) => (v != null && !isNaN(v) ? Number(v).toFixed(1) : v)} />
               <Legend
                 wrapperStyle={{ color: axisColor }}
                 layout="vertical"

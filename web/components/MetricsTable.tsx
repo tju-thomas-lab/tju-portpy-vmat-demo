@@ -6,6 +6,13 @@ type Props = {
 
 const preferredOrder = ["PTV", "ESOPHAGUS", "CORD", "HEART", "LUNG_L", "LUNG_R", "RECTUM", "BLADDER", "FEM_HEAD_L", "FEM_HEAD_R"];
 
+function fmt(val: number): string {
+  if (!Number.isFinite(val)) return "";
+  const abs = Math.abs(val);
+  if (abs >= 10) return val.toFixed(1);
+  return val.toFixed(2);
+}
+
 export default function MetricsTable({ metrics }: Props) {
   if (!metrics || Object.keys(metrics).length === 0) return null;
 
@@ -35,7 +42,7 @@ export default function MetricsTable({ metrics }: Props) {
               <tr key={`${struct}-${k}`}>
                 {idx === 0 ? <td rowSpan={entries.length}>{struct}</td> : null}
                 <td>{k}</td>
-                <td>{val.toFixed(2)}</td>
+                <td>{fmt(val)}</td>
               </tr>
             ));
           })}
