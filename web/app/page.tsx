@@ -69,7 +69,6 @@ function HomePageInner() {
   const [referenceLoaded, setReferenceLoaded] = useState<boolean>(false);
   const appendConsole = (line: string) =>
     setConsoleLines((prev) => [...prev.slice(-50), `${new Date().toLocaleTimeString()}  ${line}`]);
-  const defaultBeamIds = useMemo<number[]>(() => caseQuery.data?.beams?.map((b) => b.id) || [], [caseQuery.data]);
 
   // Fetch cases list
   const casesQuery = useQuery({
@@ -83,6 +82,8 @@ function HomePageInner() {
     queryFn: () => fetchCase(selectedCase!),
     enabled: !!selectedCase
   });
+
+  const defaultBeamIds = useMemo<number[]>(() => caseQuery.data?.beams?.map((b) => b.id) || [], [caseQuery.data]);
 
   const runsListQuery = useQuery({
     queryKey: ["runs-list", selectedCase],
