@@ -378,8 +378,9 @@ def get_run(run_id: str) -> Dict[str, Any]:
         status = artifacts.get("solver_trace", {}).get("status", status)
     if status in ("optimal", "optimal_inaccurate", "inaccurate", "feasible"):
         status = "completed"
-    # Avoid rehydrating reference runs so we do not rebuild influence matrices/BEV
-    if not _is_reference_artifacts(artifacts):
+    # Avoid rehydrating reference runs, and only rebuild if data is missing
+    needs_rehydrate = not (artifacts.get("dvh") and artifacts.get("clinical_criteria"))
+    if needs_rehydrate and not _is_reference_artifacts(artifacts):
         artifacts = _rehydrate_artifacts(artifacts)
     return {"run_id": run_id, "status": status, "artifacts": artifacts}
 

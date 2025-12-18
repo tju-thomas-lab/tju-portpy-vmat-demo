@@ -61,12 +61,14 @@ function HomePageInner() {
   const [voxelDs, setVoxelDs] = useState<[number, number, number]>([2, 2, 1]);
   const [voxelDsText, setVoxelDsText] = useState<string>("2,2,1");
   const [beamletDs, setBeamletDs] = useState<number>(2);
+  const [beamCount, setBeamCount] = useState<number>(7);
   const [beamIdsText, setBeamIdsText] = useState<string>("");
   const [maxTime, setMaxTime] = useState<number>(21600); // seconds
   const [gap, setGap] = useState<number>(0.05);
   const [referenceLoaded, setReferenceLoaded] = useState<boolean>(false);
   const appendConsole = (line: string) =>
     setConsoleLines((prev) => [...prev.slice(-50), `${new Date().toLocaleTimeString()}  ${line}`]);
+  const defaultBeamIds = useMemo<number[]>(() => caseQuery.data?.beams?.map((b) => b.id) || [], [caseQuery.data]);
 
   // Fetch cases list
   const casesQuery = useQuery({
@@ -272,12 +274,13 @@ function HomePageInner() {
 
   // When case metadata is available, seed beam IDs and voxel text
   useEffect(() => {
-    if (caseQuery.data?.beams?.length) {
-      const ids = caseQuery.data.beams.map((b) => b.id);
-      setBeamIdsText(ids.join(","));
+    if (defaultBeamIds.length) {
+      const count = Math.min(beamCount || defaultBeamIds.length, defaultBeamIds.length);
+      setBeamCount(count);
+      setBeamIdsText(defaultBeamIds.slice(0, count).join(","));
     }
     setVoxelDsText(voxelDs.join(","));
-  }, [caseQuery.data]);
+  }, [defaultBeamIds, beamCount, voxelDs]);
 
   const handleSelectPlan = async (id: string | null) => {
     setDisplayPlanId(id);
@@ -540,26 +543,43 @@ function HomePageInner() {
               onChange={(e) => setMaxTime(Math.max(0, parseFloat(e.target.value || "0")) * 3600)}
               style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
             />
-            <label style={{ fontSize: 12, color: "var(--muted)" }}>MOSEK gap</label>
-            <input
-              type="number"
-              min={0.0}
-              step={0.01}
-              value={gap}
-              onChange={(e) => setGap(parseFloat(e.target.value || "0") || 0)}
-              style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
-            />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: 8, marginBottom: 12, alignItems: "center" }}>
-            <label style={{ fontSize: 12, color: "var(--muted)" }}>Beam IDs</label>
-            <input
-              type="text"
-              placeholder="0,11,22,33,44,55,66"
-              value={beamIdsText}
-              onChange={(e) => setBeamIdsText(e.target.value)}
-              style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
-            />
-          </div>
+          <label style={{ fontSize: 12, color: "var(--muted)" }}>MOSEK gap</label>
+          <input
+            type="number"
+            min={0.0}
+            step={0.01}
+            value={gap}
+            onChange={(e) => setGap(parseFloat(e.target.value || "0") || 0)}
+            style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
+          />
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: 8, marginBottom: 12, alignItems: "center" }}>
+          <label style={{ fontSize: 12, color: "var(--muted)" }}>Beam count</label>
+          <input
+            type="number"
+            min={1}
+            max={defaultBeamIds.length || 72}
+            value={beamCount}
+            onChange={(e) => {
+              const next = Math.max(1, parseInt(e.target.value || "1", 10));
+              setBeamCount(next);
+              if (defaultBeamIds.length) {
+                setBeamIdsText(defaultBeamIds.slice(0, Math.min(next, defaultBeamIds.length)).join(","));
+              } else {
+                const fallback = Array.from({ length: next }, (_, i) => i).join(",");
+                setBeamIdsText(fallback);
+              }
+            }}
+            style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
+          />
+          <label style={{ fontSize: 12, color: "var(--muted)" }}>Beam IDs (auto)</label>
+          <input
+            type="text"
+            value={beamIdsText}
+            readOnly
+            style={{ padding: 6, borderRadius: 6, background: "rgba(255,255,255,0.04)", color: "var(--text)", border: "1px solid var(--border)" }}
+          />
+        </div>
           <DVHChart dvh={displayPlan?.dvh} selected={objectives.map((o) => o.structure_name)} />
           <ClinicalCriteriaBars
             criteria={

@@ -55,6 +55,13 @@ function maxDose(structName: string, dvh?: Record<string, { dose_gy: number[]; v
   return doses[doses.length - 1];
 }
 
+function fmt(val: any): string {
+  const num = toNumber(val);
+  if (num === null) return "";
+  if (Math.abs(num) >= 10) return num.toFixed(1);
+  return num.toFixed(2);
+}
+
 export default function ClinicalCriteriaBars({ criteria, dvh }: Props) {
   if (!criteria || criteria.length === 0) return null;
 
@@ -120,6 +127,7 @@ export default function ClinicalCriteriaBars({ criteria, dvh }: Props) {
               constraintText.includes("dose_volume") ||
               constraintText.includes("v(")); // only targets use higher-is-better for V()
           let statusColor = "var(--muted)";
+          let statusText = planVal === null ? "n/a" : "warn";
           if (planVal !== null && (limitVal !== null || goalVal !== null)) {
             const tgt = goalVal ?? limitVal ?? 0;
             const lim = limitVal ?? goalVal ?? tgt;
@@ -128,16 +136,26 @@ export default function ClinicalCriteriaBars({ criteria, dvh }: Props) {
               const limThresh = lim ?? tgt;
               if (planVal >= tgt) {
                 statusColor = "#8bc34a";
+                statusText = "pass";
               } else if (planVal >= limThresh) {
                 statusColor = "#f6a623";
+                statusText = "borderline";
               } else {
                 statusColor = "#ff5f6d";
+                statusText = "fail";
               }
             } else {
               // For OAR limits, lower is better
-              if (planVal <= tgt) statusColor = "#8bc34a";
-              else if (planVal <= lim) statusColor = "#f6a623";
-              else statusColor = "#ff5f6d";
+              if (planVal <= tgt) {
+                statusColor = "#8bc34a";
+                statusText = "pass";
+              } else if (planVal <= lim) {
+                statusColor = "#f6a623";
+                statusText = "borderline";
+              } else {
+                statusColor = "#ff5f6d";
+                statusText = "fail";
+              }
             }
           }
 
@@ -145,10 +163,26 @@ export default function ClinicalCriteriaBars({ criteria, dvh }: Props) {
             <div key={idx} style={{ display: "grid", gridTemplateColumns: "160px 100px 100px 1fr", alignItems: "center", gap: 8 }}>
               <div style={{ fontSize: 12, color: statusColor }}>
                 <div style={{ fontWeight: 600 }}>{row.Constraint || ""}</div>
-                <div style={{ color: "var(--muted)" }}>{row["Structure Name"] || ""}</div>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <span style={{ color: "var(--muted)" }}>{row["Structure Name"] || ""}</span>
+                  <span
+                    style={{
+                      padding: "2px 6px",
+                      borderRadius: 6,
+                      fontSize: 10,
+                      background: statusColor + "22",
+                      color: statusColor,
+                      textTransform: "uppercase",
+                      letterSpacing: 0.2,
+                      fontWeight: 700
+                    }}
+                  >
+                    {statusText}
+                  </span>
+                </div>
               </div>
-              <div style={{ fontSize: 12 }}>{row.Limit ?? ""}</div>
-              <div style={{ fontSize: 12 }}>{row.Goal ?? ""}</div>
+              <div style={{ fontSize: 12 }}>{fmt(row.Limit)}</div>
+              <div style={{ fontSize: 12 }}>{fmt(row.Goal)}</div>
               <div style={{ position: "relative", height: 20, background: "rgba(255,255,255,0.08)", borderRadius: 4, overflow: "hidden" }}>
                 {isCoverage ? (
                   <>
@@ -219,7 +253,7 @@ export default function ClinicalCriteriaBars({ criteria, dvh }: Props) {
                 )}
                 {planVal !== null && (
                   <div
-                    title={String(planVal)}
+                    title={fmt(planVal)}
                     style={{
                       position: "absolute",
                       top: -2,
@@ -234,7 +268,7 @@ export default function ClinicalCriteriaBars({ criteria, dvh }: Props) {
                   />
                 )}
                 <div style={{ position: "absolute", right: 6, top: 0, bottom: 0, display: "flex", alignItems: "center", fontSize: 12 }}>
-                  {planVal !== null ? planVal : ""}
+                  {planVal !== null ? fmt(planVal) : ""}
                 </div>
               </div>
             </div>
