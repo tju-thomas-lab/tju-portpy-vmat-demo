@@ -381,6 +381,8 @@ def get_run(run_id: str) -> Dict[str, Any]:
         status = artifacts.get("solver_trace", {}).get("status", status)
     if status in ("optimal", "optimal_inaccurate", "inaccurate", "feasible"):
         status = "completed"
+    if not artifacts.get("clinical_criteria") and artifacts.get("metrics"):
+        artifacts["clinical_criteria"] = _clinical_from_metrics(artifacts.get("metrics"))
     return {"run_id": run_id, "status": status, "artifacts": artifacts}
 
 
@@ -635,6 +637,33 @@ def _materialize_run_dose(run_id: str, force: bool = False) -> np.ndarray:
         return _to_native(cc_table)
     except Exception:
         return []
+
+
+def _clinical_from_metrics(metrics: Dict[str, Any]) -> list[Dict[str, Any]]:
+    """
+    Fallback: derive a simple clinical criteria table from stored metrics when the full table is missing.
+    Uses plan values only; goals/limits are unknown.
+    """
+    rows: list[Dict[str, Any]] = []
+    for struct, vals in metrics.items():
+        if not isinstance(vals, dict):
+            continue
+        for metric_name, val in vals.items():
+            try:
+                num = float(val)
+            except Exception:
+                num = None
+            rows.append(
+                {
+                    "Constraint": metric_name,
+                    "Structure Name": struct,
+                    "Limit": None,
+                    "Goal": None,
+                    "Plan Value": num,
+                    "derived": True,
+                }
+            )
+    return rows
 
 
 @app.get("/runs/{run_id}/dose_slice/{slice_idx}")
