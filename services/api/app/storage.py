@@ -84,11 +84,17 @@ def load_run(run_id: str) -> Dict[str, Any]:
             data["dose"] = {"dose_1d": npz["dose_1d"].tolist(), "path": str(dose_path)}
     dose3d_path = rd / "dose_3d.npz"
     if dose3d_path.exists():
-        with np.load(dose3d_path) as npz:
-            dose_entry = data.get("dose", {})
-            dose_entry["dose_3d_path"] = str(dose3d_path)
-            dose_entry["shape_3d"] = list(npz["dose_3d"].shape)
-            data["dose"] = dose_entry
+        try:
+            with np.load(dose3d_path) as npz:
+                dose_entry = data.get("dose", {})
+                dose_entry["dose_3d_path"] = str(dose3d_path)
+                dose_entry["shape_3d"] = list(npz["dose_3d"].shape)
+                data["dose"] = dose_entry
+        except Exception:
+            # Corrupt or partial dose_3d cache; skip without failing run load
+            if "dose" not in data:
+                data["dose"] = {}
+            data["dose"]["dose_3d_error"] = "corrupt dose_3d cache; re-materialize if needed"
     return data
 
 
