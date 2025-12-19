@@ -282,10 +282,9 @@ function HomePageInner() {
   // Preferred plan to display (clinical/dose/DVH)
   const displayPlan = useMemo<RunArtifacts | null>(() => {
     if (displayPlanId && runsHistory[displayPlanId]) return runsHistory[displayPlanId];
+    if (latestRun) return latestRun;
     const refKey = selectedCase ? `${selectedCase}-reference` : null;
     if (refKey && runsHistory[refKey]) return runsHistory[refKey];
-    if (latestRun) return latestRun;
-    // fall back to any run in history
     const first = Object.values(runsHistory)[0];
     return first || null;
   }, [displayPlanId, runsHistory, latestRun, selectedCase]);
@@ -294,10 +293,10 @@ function HomePageInner() {
     // auto-select a plan to display when history changes
     const refKey = selectedCase ? `${selectedCase}-reference` : null;
     if (!displayPlanId) {
-      if (refKey && runsHistory[refKey]) {
-        setDisplayPlanId(refKey);
-      } else if (latestRun && runId && runsHistory[runId]) {
+      if (latestRun && runId && runsHistory[runId]) {
         setDisplayPlanId(runId);
+      } else if (refKey && runsHistory[refKey]) {
+        setDisplayPlanId(refKey);
       }
     }
   }, [displayPlanId, runsHistory, latestRun, runId, selectedCase]);
