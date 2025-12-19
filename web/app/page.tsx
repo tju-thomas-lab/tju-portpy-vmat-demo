@@ -84,6 +84,24 @@ function HomePageInner() {
   });
 
   const defaultBeamIds = useMemo<number[]>(() => caseQuery.data?.beams?.map((b) => b.id) || [], [caseQuery.data]);
+  const metricsToCriteria = (metrics?: Record<string, any>) => {
+    if (!metrics) return null;
+    const rows: any[] = [];
+    Object.entries(metrics).forEach(([struct, vals]) => {
+      if (typeof vals !== "object" || !vals) return;
+      Object.entries(vals as any).forEach(([metric, val]) => {
+        const num = typeof val === "number" ? val : parseFloat(String(val));
+        rows.push({
+          Constraint: metric,
+          "Structure Name": struct,
+          Limit: null,
+          Goal: null,
+          "Plan Value": Number.isFinite(num) ? num : null
+        });
+      });
+    });
+    return rows.length ? rows : null;
+  };
 
   const runsListQuery = useQuery({
     queryKey: ["runs-list", selectedCase],
@@ -644,11 +662,12 @@ function HomePageInner() {
           criteria={
             displayPlan?.clinical_criteria ||
             latestRun?.clinical_criteria ||
-              (selectedCase ? runsHistory[`${selectedCase}-reference`]?.clinical_criteria : null) ||
-              []
-            }
-            dvh={displayPlan?.dvh}
-          />
+            metricsToCriteria(displayPlan?.metrics || latestRun?.metrics) ||
+            (selectedCase ? runsHistory[`${selectedCase}-reference`]?.clinical_criteria : null) ||
+            []
+          }
+          dvh={displayPlan?.dvh}
+        />
           <ProgressCharts data={progress} status={pollStatus} />
           <RunComparison runs={runsHistory} />
         </div>

@@ -202,35 +202,33 @@ export default function DoseViewer({
       </div>
 
       {referenceError ? <div className={styles.placeholder}>{referenceError}</div> : null}
-      {doseError && !doseOverlay ? (
+      {!doseOverlay && selectedPlanId && !selectedPlanIsReference ? (
         <div className={styles.placeholder}>
-          Dose overlay unavailable: {doseError}
-          {selectedPlanId && !selectedPlanIsReference ? (
-            <div className={styles.actions}>
-              <button
-                disabled={materializing}
-                onClick={async () => {
-                  try {
-                    setMaterializing(true);
-                    setOverlayLoading(true);
-                    setDoseError(null);
-                    await materializeRunDose(selectedPlanId);
-                    // fetch with materialize flag to ensure overlay uses newly cached dose
-                    const res = await fetchRunDoseSlice(selectedPlanId, sliceIdx, thresholdGy, true);
-                    setDoseOverlay(res);
-                  } catch (err: any) {
-                    console.error(err);
-                    setDoseError(err.message);
-                  } finally {
-                    setOverlayLoading(false);
-                    setMaterializing(false);
-                  }
-                }}
-              >
-                Compute dose volume
-              </button>
-            </div>
-          ) : null}
+          {doseError ? `Dose overlay unavailable: ${doseError}` : "Dose volume not cached for this plan."}
+          <div className={styles.actions}>
+            <button
+              disabled={materializing}
+              onClick={async () => {
+                try {
+                  setMaterializing(true);
+                  setOverlayLoading(true);
+                  setDoseError(null);
+                  await materializeRunDose(selectedPlanId);
+                  // fetch with materialize flag to ensure overlay uses newly cached dose
+                  const res = await fetchRunDoseSlice(selectedPlanId, sliceIdx, thresholdGy, true);
+                  setDoseOverlay(res);
+                } catch (err: any) {
+                  console.error(err);
+                  setDoseError(err.message);
+                } finally {
+                  setOverlayLoading(false);
+                  setMaterializing(false);
+                }
+              }}
+            >
+              Compute dose volume
+            </button>
+          </div>
         </div>
       ) : null}
 
