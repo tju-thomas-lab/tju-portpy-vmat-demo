@@ -103,6 +103,20 @@ function HomePageInner() {
     return rows.length ? rows : null;
   };
 
+  const pickClinicalCriteria = (plan?: RunArtifacts | null, latest?: RunArtifacts | null, ref?: RunArtifacts | null) => {
+    const planCc = plan?.clinical_criteria;
+    if (Array.isArray(planCc) && planCc.length > 0) return planCc;
+    const latestCc = latest?.clinical_criteria;
+    if (Array.isArray(latestCc) && latestCc.length > 0) return latestCc;
+    const planMetricsCc = metricsToCriteria(plan?.metrics);
+    if (planMetricsCc) return planMetricsCc;
+    const latestMetricsCc = metricsToCriteria(latest?.metrics);
+    if (latestMetricsCc) return latestMetricsCc;
+    const refCc = ref?.clinical_criteria;
+    if (Array.isArray(refCc) && refCc.length > 0) return refCc;
+    return [];
+  };
+
   const runsListQuery = useQuery({
     queryKey: ["runs-list", selectedCase],
     queryFn: () => fetchRunsList(selectedCase || undefined),
@@ -659,13 +673,11 @@ function HomePageInner() {
         ) : null}
         <DVHChart dvh={displayPlan?.dvh} selected={objectives.map((o) => o.structure_name)} />
         <ClinicalCriteriaBars
-          criteria={
-            displayPlan?.clinical_criteria ||
-            latestRun?.clinical_criteria ||
-            metricsToCriteria(displayPlan?.metrics || latestRun?.metrics) ||
-            (selectedCase ? runsHistory[`${selectedCase}-reference`]?.clinical_criteria : null) ||
-            []
-          }
+          criteria={pickClinicalCriteria(
+            displayPlan || null,
+            latestRun || null,
+            selectedCase ? runsHistory[`${selectedCase}-reference`] || null : null
+          )}
           dvh={displayPlan?.dvh}
         />
           <ProgressCharts data={progress} status={pollStatus} />
