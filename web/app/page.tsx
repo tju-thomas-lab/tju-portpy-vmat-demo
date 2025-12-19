@@ -67,6 +67,7 @@ function HomePageInner() {
   const [gap, setGap] = useState<number>(0.05);
   const [useEcho, setUseEcho] = useState<boolean>(false);
   const [referenceLoaded, setReferenceLoaded] = useState<boolean>(false);
+  const [displayPlanPinned, setDisplayPlanPinned] = useState<boolean>(false);
   const appendConsole = (line: string) =>
     setConsoleLines((prev) => [...prev.slice(-50), `${new Date().toLocaleTimeString()}  ${line}`]);
 
@@ -282,24 +283,25 @@ function HomePageInner() {
   // Preferred plan to display (clinical/dose/DVH)
   const displayPlan = useMemo<RunArtifacts | null>(() => {
     if (displayPlanId && runsHistory[displayPlanId]) return runsHistory[displayPlanId];
+    if (displayPlanPinned && displayPlanId) return runsHistory[displayPlanId] || null;
     if (latestRun) return latestRun;
     const refKey = selectedCase ? `${selectedCase}-reference` : null;
     if (refKey && runsHistory[refKey]) return runsHistory[refKey];
     const first = Object.values(runsHistory)[0];
     return first || null;
-  }, [displayPlanId, runsHistory, latestRun, selectedCase]);
+  }, [displayPlanId, runsHistory, latestRun, selectedCase, displayPlanPinned]);
 
   useEffect(() => {
     // auto-select a plan to display when history changes
     const refKey = selectedCase ? `${selectedCase}-reference` : null;
-    if (!displayPlanId) {
+    if (!displayPlanId && !displayPlanPinned) {
       if (latestRun && runId && runsHistory[runId]) {
         setDisplayPlanId(runId);
       } else if (refKey && runsHistory[refKey]) {
         setDisplayPlanId(refKey);
       }
     }
-  }, [displayPlanId, runsHistory, latestRun, runId, selectedCase]);
+  }, [displayPlanId, runsHistory, latestRun, runId, selectedCase, displayPlanPinned]);
   const planForDisplay =
     latestRun?.plan ||
     (caseQuery.data
@@ -359,6 +361,7 @@ function HomePageInner() {
 
   const handleSelectPlan = async (id: string | null) => {
     setDisplayPlanId(id);
+    setDisplayPlanPinned(!!id);
     if (id && !runsHistory[id]) {
       try {
         const res = await fetchRun(id);
