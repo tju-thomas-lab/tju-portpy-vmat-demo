@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A FastAPI and web UI wrapper around PortPy VMAT optimization with dose review, DVHs, solver logs, and run comparison.">
+  <title>TJU PortPy VMAT Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <div class="brand">
+          <img class="logo" src="assets/tju-logo-j.svg" alt="Thomas Jefferson University">
+          <p class="tag">PortPy optimization UI</p>
+        </div>
+        <h1>A local web workbench for PortPy VMAT examples</h1>
+        <p class="subtitle">A FastAPI and web UI wrapper around PortPy VMAT optimization with dose review, DVHs, solver logs, and run comparison.</p>
+        <div class="hero-meta">
+          <span>Thomas Lab showcase</span>
+          <span>GitHub: <a href="https://github.com/tju-thomas-lab/tju-portpy-vmat-demo">tju-portpy-vmat-demo</a></span>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>Project at a glance</h3>
+        <div class="glance-grid">
+          <div class="glance-item"><span>Backend</span><strong>FastAPI</strong></div>
+          <div class="glance-item"><span>Frontend</span><strong>Next.js</strong></div>
+          <div class="glance-item"><span>Solver</span><strong>MOSEK/ECOS</strong></div>
+          <div class="glance-item"><span>Data</span><strong>Local only</strong></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <div class="metric-card"><h4>Status</h4><p>Research showcase</p><p class="muted">Public code and documentation</p></div>
+      <div class="metric-card"><h4>Repository</h4><p><a href="https://github.com/tju-thomas-lab/tju-portpy-vmat-demo">tju-thomas-lab/tju-portpy-vmat-demo</a></p><p class="muted">GitHub Pages enabled</p></div>
+      <div class="metric-card"><h4>Use</h4><p>Research only</p><p class="muted">Not for clinical decision-making</p></div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>What it does</h2>
+        <p>Core capabilities and public-facing scope.</p>
+      </div>
+      <div class="abstract-body">
+        <ul>
+          <li>Downloads benchmark patients when configured locally.</li>
+          <li>Runs the VMAT global optimal example programmatically.</li>
+          <li>Displays DVHs, dose metrics, contours, slices, and solver health.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Current outputs</h2>
+        <p>Representative artifacts produced by the current project state.</p>
+      </div>
+      <div class="abstract-body">
+        <ul>
+          <li>Optimization run artifacts and metrics.</li>
+          <li>Interactive dose and DVH review.</li>
+          <li>Local solver health and log streaming.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Methods and limitations</h2>
+        <p>How to interpret this showcase.</p>
+      </div>
+      <div class="abstract-body">
+        <p>The demo focuses on usability and reproducible local experimentation around PortPy examples rather than modifying optimization internals.</p>
+        <p><strong>Research only:</strong> this page describes experimental software and should not be used as a clinical system or medical device.</p>
+      </div>
+    </section>
+
+    <section class="next-steps">
+      <div class="section-header">
+        <h2>Next steps</h2>
+        <p>Near-term improvements for the public showcase.</p>
+      </div>
+      <div class="abstract-body">
+        <ul>
+          <li>Add current UI screenshots.</li>
+          <li>Add public sample metadata mode.</li>
+          <li>Keep patient data, licenses, and tokens out of Git.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
