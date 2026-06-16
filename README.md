@@ -2,6 +2,10 @@
 
 A research demo that wraps the PortPy VMAT global optimal example in a FastAPI backend and a modern, Eclipse-inspired web UI. It lets you:
 
+Project page: https://tju-thomas-lab.github.io/tju-portpy-vmat-demo/
+
+Repository: https://github.com/tju-thomas-lab/tju-portpy-vmat-demo
+
 - Download PortPy benchmark patients (via Hugging Face) on demand
 - Run the VMAT global optimal example programmatically (MOSEK/ECOS_BB)
 - View DVHs, key dose metrics, and axial dose/contour slices

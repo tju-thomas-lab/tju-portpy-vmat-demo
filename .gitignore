@@ -1,9 +1,16 @@
 # Secrets / tokens
 .env
 web/.env.local
+*.lic
+mosek.lic
+tju-portpy-git*
+tju-portpy-github-key*
+\# accept defaults; set a passphrase if you like*
 
 # Virtual env / node_modules
 portpy-vmat-env/
+tju-portpy-venv/
+*venv/
 web/node_modules/
 
 # Python artifacts
@@ -22,7 +29,10 @@ PortPy-master/data_raw_cache/
 PortPy-master/data/train/
 PortPy-master/data/data/
 data/
+PortPy-master/
 
 # Logs
 *.log
+*.pdf
+package-lock.json
 .DS_Store
